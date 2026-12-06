@@ -1,27 +1,39 @@
 # Publicar no Cloudflare Pages
 
-Esta pasta é um site estático pronto (`index.html` + `img/` + `video/`), sem build nenhum — é só subir como está.
+Este repositório é um site estático pronto (`index.html` + `img/` + `video/`), sem build nenhum.
 
-## Opção A — pelo dashboard (mais simples, sem precisar de terminal)
+## Opção A — conectar o repositório Git (recomendado, fica automático)
 
-1. Acesse https://dash.cloudflare.com → **Workers & Pages** → **Create application** → aba **Pages** → **Upload assets**.
-2. Dê um nome ao projeto (ex. `painel-cloudflare-landing`).
-3. Arraste esta pasta inteira (ou o .zip extraído) na área de upload.
-4. Clique em **Deploy site**. Em poucos segundos você recebe uma URL `*.pages.dev`.
-5. Se quiser um domínio seu (ex. `painel.gr-cyber.dev` ou outro subdomínio), vá em **Custom domains** no projeto criado e aponte o CNAME.
+Como o código já está em `github.com/gr-cyber-dev/cf-painel-landpage`, o jeito mais simples é ligar o Pages direto nele: todo novo push no `main` publica sozinho.
 
-## Opção B — pelo terminal, com Wrangler
+1. https://dash.cloudflare.com → **Workers & Pages** → **Create application** → aba **Pages** → **Connect to Git**.
+2. Autorize o GitHub (se ainda não autorizou) e escolha o repositório **gr-cyber-dev/cf-painel-landpage**.
+3. Configuração do build:
+   - **Framework preset**: None
+   - **Build command**: (deixe em branco)
+   - **Build output directory**: `/`
+4. **Save and Deploy**. Em ~1 minuto você tem uma URL `*.pages.dev`.
+5. Domínio próprio: no projeto criado, vá em **Custom domains → Set up a custom domain** e adicione:
+   ```
+   cf-waf-painel.gr-cyber.dev
+   ```
+   Se `gr-cyber.dev` já está na mesma conta Cloudflare, o DNS é configurado automaticamente (CNAME para o projeto Pages). Se o domínio estiver em outra conta/provedor, crie manualmente um registro:
+   ```
+   CNAME   cf-waf-painel   <nome-do-projeto>.pages.dev
+   ```
 
-No seu Mac, dentro desta pasta:
+## Opção B — upload direto (sem Git), pelo terminal
 
 ```bash
-npx wrangler pages deploy . --project-name=painel-cloudflare-landing
+git clone https://github.com/gr-cyber-dev/cf-painel-landpage.git
+cd cf-painel-landpage
+npx wrangler pages deploy . --project-name=cf-waf-painel
 ```
 
-Na primeira vez ele pede login (`wrangler login`), que abre o navegador — nenhum token passa pelo terminal.
+Depois, igual à opção A: **Custom domains** → adicionar `cf-waf-painel.gr-cyber.dev`.
 
-## Sobre o vídeo
+## Notas
 
-`video/painel-waf-demo-full.mp4` é o original em qualidade cheia (17 MB) — sem limite de peso de artifact aqui, então usei essa versão em vez da compactada do protótipo.
-
-Nada aqui depende do Worker do painel — é uma página estática independente, só para explicar o projeto.
+- `img/gr-cyber-logo.png` já é o logotipo real, usado no rodapé com link para gr-cyber.dev.
+- `video/painel-waf-demo-full.mp4` é o vídeo original em qualidade cheia (17 MB).
+- Nada aqui depende do Worker do painel — é uma página estática independente, só para explicar o projeto.
