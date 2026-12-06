@@ -268,6 +268,11 @@ footer{position:relative; z-index:1; border-top:1px solid var(--line); padding:5
 .made-by{display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:var(--muted2); font-size:12.5px; transition:opacity .2s;}
 .made-by:hover{opacity:.75;}
 .made-by-logo{height:26px; width:auto; display:block;}
+.lang-switch{display:inline-flex; gap:0; align-items:center; font-size:12.5px; font-weight:700; border:1px solid var(--line2); border-radius:100px; overflow:hidden; margin-right:4px;}
+.lang-switch a{padding:7px 12px; text-decoration:none; color:var(--muted);}
+.lang-switch a.is-active{background:var(--ink); color:#fff;}
+.mobile-menu .lang-switch{margin:10px 0 4px; border-color:var(--line);}
+.mobile-menu .lang-switch a{padding:10px 16px; border-bottom:none; font-weight:700;}
 </style>
 </head>
 <body>
@@ -287,6 +292,7 @@ footer{position:relative; z-index:1; border-top:1px solid var(--line); padding:5
       <a href="#docs">Docs</a>
     </nav>
     <div class="nav-cta">
+      <span class="lang-switch"><a href="/" class="is-active">PT</a><a href="/en/">EN</a></span>
       <a class="btn btn-ghost" href="#instalacao">Instalação</a>
       <a class="btn btn-primary" href="#video">Ver demonstração</a>
       <button class="hamburger" id="hamburger" aria-label="menu"><span></span><span></span><span></span></button>
@@ -295,6 +301,7 @@ footer{position:relative; z-index:1; border-top:1px solid var(--line); padding:5
 </header>
 
 <div class="mobile-menu" id="mobileMenu">
+  <span class="lang-switch"><a href="/" class="is-active">PT</a><a href="/en/">EN</a></span>
   <a href="#inicio">Início</a>
   <a href="#como-funciona">Como funciona</a>
   <a href="#recursos">Recursos</a>
@@ -391,9 +398,9 @@ footer{position:relative; z-index:1; border-top:1px solid var(--line); padding:5
       <p class="section-sub">Gravado no ambiente local do painel, com dados fictícios (domínio <code>exemplo.com.br</code>, IPs de documentação RFC 5737) — nenhum dado real aparece.</p>
     </div>
     <div class="video-wrap reveal" id="videoWrap">
-      <img class="poster" id="posterImg" src="img/video-demo.jpg" alt="Prévia do vídeo de demonstração">
-      <video id="demoVideo" controls preload="none" poster="img/video-demo.jpg">
-        <source src="video/painel-waf-demo-full.mp4" type="video/mp4">
+      <img class="poster" id="posterImg" src="/img/video-demo.jpg" alt="Prévia do vídeo de demonstração">
+      <video id="demoVideo" controls preload="none" poster="/img/video-demo.jpg">
+        <source src="/video/painel-waf-demo-full.mp4" type="video/mp4">
       </video>
       <div class="play-btn" id="playBtn">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="#191919"><path d="M8 5v14l11-7z"/></svg>
@@ -415,170 +422,170 @@ footer{position:relative; z-index:1; border-top:1px solid var(--line); padding:5
       <button class="tab active" data-g="0">Monitoramento</button><button class="tab" data-g="1">Em protótipo</button><button class="tab" data-g="2">Investigação</button><button class="tab" data-g="3">Detecção e resposta</button><button class="tab" data-g="4">Proteção e infraestrutura</button><button class="tab" data-g="5">Configurações do painel</button><button class="tab" data-g="6">Extras</button>
     </div>
     <div id="panels">
-      <div class="panel active" data-g="0"><figure class="shot reveal" data-full="img/busca-global.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/busca-global.jpg" alt="Busca global"></div>
+      <div class="panel active" data-g="0"><figure class="shot reveal" data-full="/img/busca-global.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/busca-global.jpg" alt="Busca global"></div>
   <figcaption><h4>Busca global</h4><p>Procura IP, ASN, caminho, host, regra, Ray ID, user-agent e país em todos os domínios de uma vez.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/busca-global-destino.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/busca-global-destino.jpg" alt="Busca global: destino"></div>
+</figure><figure class="shot reveal" data-full="/img/busca-global-destino.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/busca-global-destino.jpg" alt="Busca global: destino"></div>
   <figcaption><h4>Busca global: destino</h4><p>Abre direto no domínio já filtrado pelo termo encontrado.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/visao-geral.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/visao-geral.jpg" alt="Visão geral"></div>
+</figure><figure class="shot reveal" data-full="/img/visao-geral.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/visao-geral.jpg" alt="Visão geral"></div>
   <figcaption><h4>Visão geral</h4><p>Eventos por período, ação, serviço, top IPs, regras, países, ASNs e o fluxo origem → alvo → desfecho.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/incidentes.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/incidentes.jpg" alt="Incidentes"></div>
+</figure><figure class="shot reveal" data-full="/img/incidentes.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/incidentes.jpg" alt="Incidentes"></div>
   <figcaption><h4>Incidentes</h4><p>Fila de incidentes correlacionados por IP, com severidade, status e classificação.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/kanban.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/kanban.jpg" alt="Incidentes: Kanban"></div>
+</figure><figure class="shot reveal" data-full="/img/kanban.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/kanban.jpg" alt="Incidentes: Kanban"></div>
   <figcaption><h4>Incidentes: Kanban</h4><p>Quadro Novo / Em andamento / Resolvido — arraste o cartão para mudar o status.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/incidente-detalhe.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/incidente-detalhe.jpg" alt="Detalhe do incidente"></div>
+</figure><figure class="shot reveal" data-full="/img/incidente-detalhe.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/incidente-detalhe.jpg" alt="Detalhe do incidente"></div>
   <figcaption><h4>Detalhe do incidente</h4><p>História do ataque, MITRE ATT&amp;CK, alertas, ativos, evidências e casos semelhantes.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/eventos.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/eventos.jpg" alt="Eventos WAF"></div>
+</figure><figure class="shot reveal" data-full="/img/eventos.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/eventos.jpg" alt="Eventos WAF"></div>
   <figcaption><h4>Eventos WAF</h4><p>Busca, filtros, detalhe de cada evento (Ray ID, regra, IP, ASN, UA) e exportação em CSV.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/timeline.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/timeline.jpg" alt="Linha do tempo"></div>
+</figure><figure class="shot reveal" data-full="/img/timeline.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/timeline.jpg" alt="Linha do tempo"></div>
   <figcaption><h4>Linha do tempo</h4><p>Cronologia dos eventos com histograma, filtrável por IP, ASN e ação.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/mapa.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/mapa.jpg" alt="Mapa-múndi"></div>
+</figure><figure class="shot reveal" data-full="/img/mapa.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/mapa.jpg" alt="Mapa-múndi"></div>
   <figcaption><h4>Mapa-múndi</h4><p>Origem do tráfego e das ameaças por país, com métrica selecionável.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/grafo.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/grafo.jpg" alt="Grafo de ataque"></div>
+</figure><figure class="shot reveal" data-full="/img/grafo.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/grafo.jpg" alt="Grafo de ataque"></div>
   <figcaption><h4>Grafo de ataque</h4><p>ASN → IP → evento → host e caminho, em tela cheia — clique num nó pra expandir.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/relatorios.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/relatorios.jpg" alt="Relatórios"></div>
+</figure><figure class="shot reveal" data-full="/img/relatorios.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/relatorios.jpg" alt="Relatórios"></div>
   <figcaption><h4>Relatórios</h4><p>Relatórios semanal e mensal em PDF, com geração manual, histórico e envio por e-mail.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/soc.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/soc.jpg" alt="SOC e detecção"></div>
+</figure><figure class="shot reveal" data-full="/img/soc.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/soc.jpg" alt="SOC e detecção"></div>
   <figcaption><h4>SOC e detecção</h4><p>Regras de detecção, alertas e o que cada uma encontrou nos eventos coletados.</p></figcaption>
-</figure></div><div class="panel" data-g="1"><figure class="shot reveal" data-full="img/bloqueio-em-lote.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/bloqueio-em-lote.jpg" alt="Bloqueio em lote"></div>
+</figure></div><div class="panel" data-g="1"><figure class="shot reveal" data-full="/img/bloqueio-em-lote.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/bloqueio-em-lote.jpg" alt="Bloqueio em lote"></div>
   <figcaption><h4>Bloqueio em lote</h4><p>Bloqueia todos os IPs de um incidente de uma vez, com prévia, validade e auditoria.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/linha-de-base.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/linha-de-base.jpg" alt="Linha de base"></div>
+</figure><figure class="shot reveal" data-full="/img/linha-de-base.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/linha-de-base.jpg" alt="Linha de base"></div>
   <figcaption><h4>Linha de base</h4><p>Aviso quando o volume das últimas 3 horas passa muito do normal das mesmas horas nos 14 dias anteriores.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/resumo-comparativo.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/resumo-comparativo.jpg" alt="Resumo executivo com comparativo"></div>
+</figure><figure class="shot reveal" data-full="/img/resumo-comparativo.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/resumo-comparativo.jpg" alt="Resumo executivo com comparativo"></div>
   <figcaption><h4>Resumo executivo com comparativo</h4><p>Resumo executivo comparado com o período anterior, e atraso da coleta por domínio em Saúde.</p></figcaption>
-</figure></div><div class="panel" data-g="2"><figure class="shot reveal" data-full="img/acoes.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/acoes.jpg" alt="Ações e regras"></div>
+</figure></div><div class="panel" data-g="2"><figure class="shot reveal" data-full="/img/acoes.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/acoes.jpg" alt="Ações e regras"></div>
   <figcaption><h4>Ações e regras</h4><p>O que cada serviço e regra do WAF fez, com ações, passagens e hits.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/hunting.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/hunting.jpg" alt="Hunting"></div>
+</figure><figure class="shot reveal" data-full="/img/hunting.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/hunting.jpg" alt="Hunting"></div>
   <figcaption><h4>Hunting</h4><p>Técnicas MITRE, rajadas, tentativas de login, caminhos sensíveis e ferramentas de scan.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/explorador.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/explorador.jpg" alt="Explorador de eventos"></div>
+</figure><figure class="shot reveal" data-full="/img/explorador.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/explorador.jpg" alt="Explorador de eventos"></div>
   <figcaption><h4>Explorador de eventos</h4><p>Consultas no estilo KQL, resumo por campo, histograma, consultas salvas e exportação em CSV.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/investigacao-ip.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/investigacao-ip.jpg" alt="Investigação de IP"></div>
+</figure><figure class="shot reveal" data-full="/img/investigacao-ip.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/investigacao-ip.jpg" alt="Investigação de IP"></div>
   <figcaption><h4>Investigação de IP</h4><p>Perfil do IP em todos os domínios: ASN, regras, caminhos, técnicas e atalho pra bloquear.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/avancados.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/avancados.jpg" alt="Recursos avançados"></div>
+</figure><figure class="shot reveal" data-full="/img/avancados.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/avancados.jpg" alt="Recursos avançados"></div>
   <figcaption><h4>Recursos avançados</h4><p>Attack Score, bots, JA3/JA4 e credenciais vazadas — liberados conforme o plano da zona.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/alvos-encontrados.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/alvos-encontrados.jpg" alt="Alvos encontrados"></div>
+</figure><figure class="shot reveal" data-full="/img/alvos-encontrados.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/alvos-encontrados.jpg" alt="Alvos encontrados"></div>
   <figcaption><h4>Alvos encontrados</h4><p>Origens de ataque cujo acesso foi respondido com 2xx pela origem — indício de que conhecem o site.</p></figcaption>
-</figure></div><div class="panel" data-g="3"><figure class="shot reveal" data-full="img/inventario-confiavel.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/inventario-confiavel.jpg" alt="Inventário confiável"></div>
+</figure></div><div class="panel" data-g="3"><figure class="shot reveal" data-full="/img/inventario-confiavel.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/inventario-confiavel.jpg" alt="Inventário confiável"></div>
   <figcaption><h4>Inventário confiável</h4><p>IPs, faixas e ASNs da sua própria organização, que nunca geram incidente nem podem ser bloqueados.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/importar-csv-previa.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/importar-csv-previa.jpg" alt="Importar CSV: prévia"></div>
+</figure><figure class="shot reveal" data-full="/img/importar-csv-previa.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/importar-csv-previa.jpg" alt="Importar CSV: prévia"></div>
   <figcaption><h4>Importar CSV: prévia</h4><p>Carrega exportação do Microsoft Sentinel (Cloudflare_CL) com prévia de linhas, período e ações.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/importar-csv-lotes.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/importar-csv-lotes.jpg" alt="Importar CSV: zonas e lotes"></div>
+</figure><figure class="shot reveal" data-full="/img/importar-csv-lotes.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/importar-csv-lotes.jpg" alt="Importar CSV: zonas e lotes"></div>
   <figcaption><h4>Importar CSV: zonas e lotes</h4><p>Cada arquivo vira um lote; remover o lote apaga só os eventos que ele trouxe.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/zona-importada.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/zona-importada.jpg" alt="Zona importada"></div>
+</figure><figure class="shot reveal" data-full="/img/zona-importada.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/zona-importada.jpg" alt="Zona importada"></div>
   <figcaption><h4>Zona importada</h4><p>Domínio sem credencial de API funcionando lado a lado com os domínios sincronizados direto.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/zona-importada-eventos.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/zona-importada-eventos.jpg" alt="Zona importada: eventos WAF"></div>
+</figure><figure class="shot reveal" data-full="/img/zona-importada-eventos.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/zona-importada-eventos.jpg" alt="Zona importada: eventos WAF"></div>
   <figcaption><h4>Zona importada: eventos WAF</h4><p>Visão geral, Hunting, Explorador e Relatórios funcionam normalmente para a zona importada.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/importar-csv-concluido.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/importar-csv-concluido.jpg" alt="Importar CSV: concluído"></div>
+</figure><figure class="shot reveal" data-full="/img/importar-csv-concluido.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/importar-csv-concluido.jpg" alt="Importar CSV: concluído"></div>
   <figcaption><h4>Importar CSV: concluído</h4><p>Resumo da importação — linhas aceitas, ignoradas e o motivo de cada descarte.</p></figcaption>
-</figure></div><div class="panel" data-g="4"><figure class="shot reveal" data-full="img/origem.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/origem.jpg" alt="Origem e desempenho"></div>
+</figure></div><div class="panel" data-g="4"><figure class="shot reveal" data-full="/img/origem.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/origem.jpg" alt="Origem e desempenho"></div>
   <figcaption><h4>Origem e desempenho</h4><p>Tráfego ao vivo: status por hora, cache, TLS, erros 52x e caminhos lentos.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/noc.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/noc.jpg" alt="Login e NOC"></div>
+</figure><figure class="shot reveal" data-full="/img/noc.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/noc.jpg" alt="Login e NOC"></div>
   <figcaption><h4>Login e NOC</h4><p>Credential stuffing, força bruta, pico de tráfego e 5xx — &quot;Criar regra&quot; já abre pronta.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/regras.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/regras.jpg" alt="Configuração de regras"></div>
+</figure><figure class="shot reveal" data-full="/img/regras.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/regras.jpg" alt="Configuração de regras"></div>
   <figcaption><h4>Configuração de regras</h4><p>Custom rules, managed e rate limiting, com criação de regra por campos.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/dns.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/dns.jpg" alt="DNS"></div>
+</figure><figure class="shot reveal" data-full="/img/dns.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/dns.jpg" alt="DNS"></div>
   <figcaption><h4>DNS</h4><p>Registros com destaque para o que é proxied (passa pelo WAF) e o que é DNS only.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/configuracoes-zona.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/configuracoes-zona.jpg" alt="Configurações da zona"></div>
+</figure><figure class="shot reveal" data-full="/img/configuracoes-zona.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/configuracoes-zona.jpg" alt="Configurações da zona"></div>
   <figcaption><h4>Configurações da zona</h4><p>SSL/TLS, TLS mínimo, HSTS, security level e demais ajustes.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/postura-checklist.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/postura-checklist.jpg" alt="Postura: checklist"></div>
+</figure><figure class="shot reveal" data-full="/img/postura-checklist.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/postura-checklist.jpg" alt="Postura: checklist"></div>
   <figcaption><h4>Postura: checklist</h4><p>Nota e checklist de TLS, WAF, DNS, SPF/DMARC e origem.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/postura-exposicao.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/postura-exposicao.jpg" alt="Postura: exposição"></div>
+</figure><figure class="shot reveal" data-full="/img/postura-exposicao.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/postura-exposicao.jpg" alt="Postura: exposição"></div>
   <figcaption><h4>Postura: exposição</h4><p>IP de origem exposto, CNAME órfão e Certificate Transparency.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/postura-mudancas.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/postura-mudancas.jpg" alt="Postura: mudanças"></div>
+</figure><figure class="shot reveal" data-full="/img/postura-mudancas.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/postura-mudancas.jpg" alt="Postura: mudanças"></div>
   <figcaption><h4>Postura: mudanças</h4><p>Mudanças de configuração, com quem alterou — pelo painel ou por fora.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/saude.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/saude.jpg" alt="Saúde da ingestão"></div>
+</figure><figure class="shot reveal" data-full="/img/saude.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/saude.jpg" alt="Saúde da ingestão"></div>
   <figcaption><h4>Saúde da ingestão</h4><p>Coleta por zona, cotas do D1 e modo de ingestão — com remoção de zona sem acesso.</p></figcaption>
-</figure></div><div class="panel" data-g="5"><figure class="shot reveal" data-full="img/painel-hunting.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/painel-hunting.jpg" alt="Hunting e incidentes"></div>
+</figure></div><div class="panel" data-g="5"><figure class="shot reveal" data-full="/img/painel-hunting.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-hunting.jpg" alt="Hunting e incidentes"></div>
   <figcaption><h4>Hunting e incidentes</h4><p>Limiares do motor de hunting e da correlação de incidentes.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/painel-dados.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/painel-dados.jpg" alt="Dados"></div>
+</figure><figure class="shot reveal" data-full="/img/painel-dados.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-dados.jpg" alt="Dados"></div>
   <figcaption><h4>Dados</h4><p>Retenção, backfill e limites de uso do D1.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/painel-acesso.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/painel-acesso.jpg" alt="Acesso"></div>
+</figure><figure class="shot reveal" data-full="/img/painel-acesso.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-acesso.jpg" alt="Acesso"></div>
   <figcaption><h4>Acesso</h4><p>Zonas liberadas, papéis de analista/leitor e lista de IPs permitidos.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/alertas.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/alertas.jpg" alt="Alertas"></div>
+</figure><figure class="shot reveal" data-full="/img/alertas.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/alertas.jpg" alt="Alertas"></div>
   <figcaption><h4>Alertas</h4><p>E-mail, Teams e Slack, com tipos de evento e severidade mínima.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/painel-edicao.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/painel-edicao.jpg" alt="Edição na Cloudflare"></div>
+</figure><figure class="shot reveal" data-full="/img/painel-edicao.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-edicao.jpg" alt="Edição na Cloudflare"></div>
   <figcaption><h4>Edição na Cloudflare</h4><p>Estado do token de leitura e de escrita e como ligar a edição.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/painel-auditoria.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/painel-auditoria.jpg" alt="Auditoria"></div>
+</figure><figure class="shot reveal" data-full="/img/painel-auditoria.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-auditoria.jpg" alt="Auditoria"></div>
   <figcaption><h4>Auditoria</h4><p>Toda alteração feita pelo painel, com quem fez e o resultado.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/painel-aparencia.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/painel-aparencia.jpg" alt="Aparência dos relatórios"></div>
+</figure><figure class="shot reveal" data-full="/img/painel-aparencia.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-aparencia.jpg" alt="Aparência dos relatórios"></div>
   <figcaption><h4>Aparência dos relatórios</h4><p>Logo, cores e fonte usados no PDF.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/painel-atividade.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/painel-atividade.jpg" alt="Atividade dos usuários"></div>
+</figure><figure class="shot reveal" data-full="/img/painel-atividade.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-atividade.jpg" alt="Atividade dos usuários"></div>
   <figcaption><h4>Atividade dos usuários</h4><p>Quem acessou, o que fez e quando, com filtros e exportação em CSV.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/audit-cloudflare.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/audit-cloudflare.jpg" alt="Audit Cloudflare"></div>
+</figure><figure class="shot reveal" data-full="/img/audit-cloudflare.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/audit-cloudflare.jpg" alt="Audit Cloudflare"></div>
   <figcaption><h4>Audit Cloudflare</h4><p>Log de auditoria da própria conta Cloudflare.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/api-docs.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/api-docs.jpg" alt="API (uso por código)"></div>
+</figure><figure class="shot reveal" data-full="/img/api-docs.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/api-docs.jpg" alt="API (uso por código)"></div>
   <figcaption><h4>API (uso por código)</h4><p>Documentação dos endpoints com exemplos em curl, Python e JavaScript.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/tema-claro.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/tema-claro.jpg" alt="Tema claro"></div>
+</figure><figure class="shot reveal" data-full="/img/tema-claro.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/tema-claro.jpg" alt="Tema claro"></div>
   <figcaption><h4>Tema claro</h4><p>O painel acompanha o tema claro do sistema.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/tema-escuro.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/tema-escuro.jpg" alt="Tema escuro"></div>
+</figure><figure class="shot reveal" data-full="/img/tema-escuro.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/tema-escuro.jpg" alt="Tema escuro"></div>
   <figcaption><h4>Tema escuro</h4><p>Ou o tema escuro — a escolha é automática.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/resumo-executivo.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/resumo-executivo.jpg" alt="Resumo executivo"></div>
+</figure><figure class="shot reveal" data-full="/img/resumo-executivo.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/resumo-executivo.jpg" alt="Resumo executivo"></div>
   <figcaption><h4>Resumo executivo</h4><p>Primeira seção do PDF: o que um gestor precisa saber, sem jargão técnico.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/relatorio-pagina-1.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/relatorio-pagina-1.jpg" alt="Primeira página do relatório"></div>
+</figure><figure class="shot reveal" data-full="/img/relatorio-pagina-1.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/relatorio-pagina-1.jpg" alt="Primeira página do relatório"></div>
   <figcaption><h4>Primeira página do relatório</h4><p>Capa com a logo, cores e fonte escolhidas em Aparência dos relatórios.</p></figcaption>
-</figure></div><div class="panel" data-g="6"><figure class="shot reveal" data-full="img/consumo-volumetria.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/consumo-volumetria.jpg" alt="Volumetria de tráfego"></div>
+</figure></div><div class="panel" data-g="6"><figure class="shot reveal" data-full="/img/consumo-volumetria.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/consumo-volumetria.jpg" alt="Volumetria de tráfego"></div>
   <figcaption><h4>Volumetria de tráfego</h4><p>Consumo e volumetria de tráfego por zona ao longo do tempo.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/dns-consultas-email.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/dns-consultas-email.jpg" alt="Consultas DNS e e-mail"></div>
+</figure><figure class="shot reveal" data-full="/img/dns-consultas-email.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/dns-consultas-email.jpg" alt="Consultas DNS e e-mail"></div>
   <figcaption><h4>Consultas DNS e e-mail</h4><p>Consultas DNS e autenticação de e-mail (SPF/DKIM/DMARC) por domínio.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/trafego-desempenho.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/trafego-desempenho.jpg" alt="Tráfego e desempenho"></div>
+</figure><figure class="shot reveal" data-full="/img/trafego-desempenho.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/trafego-desempenho.jpg" alt="Tráfego e desempenho"></div>
   <figcaption><h4>Tráfego e desempenho</h4><p>Outra leitura do tráfego ao vivo, com foco em desempenho da origem.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/turnstile.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/turnstile.jpg" alt="Turnstile"></div>
+</figure><figure class="shot reveal" data-full="/img/turnstile.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/turnstile.jpg" alt="Turnstile"></div>
   <figcaption><h4>Turnstile</h4><p>Desafios do Turnstile servidos pela zona.</p></figcaption>
-</figure><figure class="shot reveal" data-full="img/saude-coleta.jpg">
-  <div class="shot-img"><img loading="lazy" src="img/saude-coleta.jpg" alt="Saúde: histórico de coleta"></div>
+</figure><figure class="shot reveal" data-full="/img/saude-coleta.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/saude-coleta.jpg" alt="Saúde: histórico de coleta"></div>
   <figcaption><h4>Saúde: histórico de coleta</h4><p>Histórico de execuções da coleta automática por zona.</p></figcaption>
 </figure></div>
     </div>
@@ -744,7 +751,7 @@ npx wrangler dev --local --ip 127.0.0.1 --infer-origin-from-routes=false</div>
       <span>Licença MIT · uso pessoal</span>
       <a href="https://gr-cyber.dev" target="_blank" rel="noopener" class="made-by">
         <span>Feito por</span>
-        <img src="img/gr-cyber-logo.png" alt="GR-CYBER" class="made-by-logo">
+        <img src="/img/gr-cyber-logo.png" alt="GR-CYBER" class="made-by-logo">
       </a>
     </div>
   </div>

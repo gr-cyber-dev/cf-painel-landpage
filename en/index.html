@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloudflare Panel — DNS, Rules and WAF Events per domain</title>
+<style>
+:root{
+  --bg:#ffffff; --cream:#fbfaf8; --panel:#ffffff;
+  --line:#eeeeec; --line2:#e4e3df;
+  --text:#191919; --muted:#73726e; --muted2:#9b9a96;
+  --yellow:#fbe4b6; --yellow-ink:#8a6a16;
+  --blue:#cfe2f3; --blue-ink:#1b5e8a;
+  --pink:#fbdce6; --pink-ink:#9c3a5c;
+  --green:#d7eddc; --green-ink:#2b6e42;
+  --purple:#e5dcf7; --purple-ink:#5b3e96;
+  --ink:#191919;
+  --radius:18px; --radius-sm:12px;
+  --maxw:1180px;
+  --shadow: 0 2px 10px rgba(25,25,25,.05), 0 10px 30px -14px rgba(25,25,25,.10);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;}
+img{max-width:100%; display:block;}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+code{background:#f1f0ed; border-radius:5px; padding:1px 6px; font-size:.9em; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;}
+
+/* ---------- decorative blobs (flat, Notion-style soft color spots) ---------- */
+.blob{position:absolute; border-radius:50%; filter:blur(60px); opacity:.55; z-index:0; pointer-events:none;}
+.blob-y{background:var(--yellow);} .blob-b{background:var(--blue);} .blob-p{background:var(--pink);} .blob-g{background:var(--green);} .blob-u{background:var(--purple);}
+
+/* ---------- nav ---------- */
+header.nav{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(255,255,255,.88); border-bottom:1px solid transparent;
+  transition:border-color .3s ease, box-shadow .3s ease;
+  backdrop-filter:blur(10px);
+}
+header.nav.scrolled{ border-bottom-color:var(--line); box-shadow:0 1px 0 rgba(25,25,25,.02); }
+.nav-inner{max-width:var(--maxw); margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px;}
+.brand{display:flex; align-items:center; gap:9px; font-weight:800; font-size:15px; letter-spacing:-.01em; color:var(--ink);}
+.brand .dot{width:20px;height:20px;border-radius:6px; background:var(--ink); display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff;}
+nav.menu{display:flex; gap:2px; align-items:center;}
+nav.menu a{
+  font-size:13.5px; font-weight:500; color:var(--muted); text-decoration:none; padding:8px 13px; border-radius:8px;
+  transition:color .2s, background .2s;
+  white-space:nowrap;
+}
+nav.menu a:hover{color:var(--ink); background:#f3f2ef;}
+nav.menu a.active{color:var(--ink); background:#efeeea;}
+.nav-cta{display:flex; align-items:center; gap:10px;}
+.btn{
+  display:inline-flex; align-items:center; gap:8px; border-radius:100px; padding:10px 18px; font-size:13.5px; font-weight:600;
+  cursor:pointer; border:1px solid transparent; text-decoration:none; transition:transform .15s, box-shadow .2s, background .2s, border-color .2s;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--ink); color:#fff;}
+.btn-primary:hover{box-shadow:0 6px 18px -6px rgba(25,25,25,.45); transform:translateY(-1px);}
+.btn-ghost{background:#fff; border-color:var(--line2); color:var(--ink);}
+.btn-ghost:hover{background:#f7f6f3; border-color:#d8d7d2;}
+.hamburger{display:none; flex-direction:column; gap:4px; background:none; border:0; cursor:pointer; padding:8px;}
+.hamburger span{width:22px; height:2px; background:var(--ink); border-radius:2px;}
+.mobile-menu{display:none; position:fixed; inset:60px 0 0 0; background:#fff; z-index:99; padding:24px; flex-direction:column; gap:4px;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--ink); text-decoration:none; font-size:17px; font-weight:600; padding:14px 6px; border-bottom:1px solid var(--line);}
+
+@media (max-width:880px){
+  nav.menu{display:none;}
+  .hamburger{display:flex;}
+  .nav-cta .btn-ghost{display:none;}
+}
+
+/* ---------- hero ---------- */
+section.hero{position:relative; z-index:1; padding:150px 0 90px; overflow:hidden;}
+.hero .blob1{width:420px;height:420px; top:-140px; right:-80px;}
+.hero .blob2{width:320px;height:320px; bottom:-120px; left:-60px; opacity:.4;}
+.hero-inner{display:grid; grid-template-columns:1.05fr .95fr; gap:60px; align-items:center; position:relative; z-index:1;}
+@media (max-width:980px){.hero-inner{grid-template-columns:1fr;}}
+.eyebrow{
+  display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700;
+  color:var(--yellow-ink); background:var(--yellow); padding:6px 14px; border-radius:100px; margin-bottom:22px;
+}
+.eyebrow .pulse{width:7px;height:7px;border-radius:50%; background:var(--yellow-ink);}
+h1{font-size:clamp(34px,5vw,58px); line-height:1.07; font-weight:800; margin:0 0 22px; letter-spacing:-.03em; color:var(--ink);}
+h1 .mark{background:linear-gradient(transparent 62%, var(--yellow) 62%);}
+.hero-sub{font-size:18px; line-height:1.6; color:var(--muted); max-width:560px; margin:0 0 34px;}
+.hero-actions{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:46px;}
+.btn-lg{padding:14px 26px; font-size:14.5px;}
+.stat-row{display:flex; gap:34px; flex-wrap:wrap;}
+.stat{display:flex; flex-direction:column; gap:2px;}
+.stat b{font-size:26px; font-weight:800; color:var(--ink);}
+.stat span{font-size:12.5px; color:var(--muted2);}
+
+/* hero visual: Notion-style block diagram */
+.hero-visual{position:relative;}
+.arch-card{
+  background:var(--cream); border:1px solid var(--line); border-radius:var(--radius);
+  padding:24px; box-shadow:var(--shadow); position:relative;
+}
+.arch-row{display:flex; align-items:center; gap:0; margin:16px 0;}
+.arch-box{
+  flex:1; background:#fff; border:1px solid var(--line2); border-radius:14px; padding:16px 17px; font-size:12.5px;
+  transition:transform .25s, border-color .25s;
+}
+.arch-box b{display:block; font-size:13.5px; margin-bottom:3px; color:var(--ink);}
+.arch-box.c-yellow{background:var(--yellow); border-color:transparent;}
+.arch-box.c-blue{background:var(--blue); border-color:transparent;}
+.arch-card:hover .arch-box{transform:translateY(-2px);}
+.arch-arrow{flex:0 0 40px; text-align:center; color:var(--muted2); font-size:18px;}
+.arch-label{font-size:11px; color:var(--muted2); text-align:center; margin-top:6px;}
+.mini-dots{display:flex; gap:5px; margin-bottom:16px;}
+.mini-dots span{width:8px;height:8px;border-radius:50%;}
+.mini-dots span:nth-child(1){background:#ff8a7a;} .mini-dots span:nth-child(2){background:#ffcf6e;} .mini-dots span:nth-child(3){background:#86d99b;}
+
+/* ---------- section scaffolding ---------- */
+section{position:relative; z-index:1; padding:96px 0;}
+section.alt{background:var(--cream);}
+.section-head{max-width:720px; margin:0 0 50px;}
+.section-head.center{margin-left:auto; margin-right:auto; text-align:center;}
+.kicker{display:inline-block; font-size:12.5px; font-weight:700; color:var(--blue-ink); background:var(--blue); padding:5px 13px; border-radius:100px; margin-bottom:16px;}
+h2{font-size:clamp(26px,3.2vw,38px); font-weight:800; letter-spacing:-.02em; margin:0 0 16px; line-height:1.17; color:var(--ink);}
+.section-sub{color:var(--muted); font-size:16px; line-height:1.65;}
+
+.reveal{opacity:0; transform:translateY(22px); transition:opacity .6s cubic-bezier(.16,.8,.3,1), transform .6s cubic-bezier(.16,.8,.3,1);}
+.reveal.in{opacity:1; transform:translateY(0);}
+.reveal.d1{transition-delay:.06s;} .reveal.d2{transition-delay:.12s;} .reveal.d3{transition-delay:.18s;} .reveal.d4{transition-delay:.24s;}
+
+/* ---------- how it works ---------- */
+.flow{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+@media (max-width:980px){.flow{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:560px){.flow{grid-template-columns:1fr;}}
+.flow-card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm); padding:22px;
+  transition:transform .22s, border-color .22s, box-shadow .22s;
+}
+.flow-card:hover{transform:translateY(-4px); border-color:var(--line2); box-shadow:var(--shadow);}
+.flow-num{font-size:12px; font-weight:800; color:var(--blue-ink); background:var(--blue); width:26px;height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; margin-bottom:14px;}
+.flow-card h4{margin:0 0 8px; font-size:15.5px; color:var(--ink);}
+.flow-card p{margin:0; font-size:13.5px; color:var(--muted); line-height:1.55;}
+
+/* ---------- feature grid ---------- */
+.feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+@media (max-width:980px){.feat-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:640px){.feat-grid{grid-template-columns:1fr;}}
+.feat-card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm);
+  padding:24px; transition:transform .22s, border-color .22s, box-shadow .22s;
+}
+.feat-card:hover{transform:translateY(-3px); border-color:var(--line2); box-shadow:var(--shadow);}
+.feat-ico{width:38px;height:38px;border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:17px; margin-bottom:16px;}
+.feat-ico.y{background:var(--yellow);} .feat-ico.b{background:var(--blue);} .feat-ico.p{background:var(--pink);} .feat-ico.g{background:var(--green);} .feat-ico.u{background:var(--purple);}
+.feat-card h4{margin:0 0 8px; font-size:15.5px; color:var(--ink);}
+.feat-card p{margin:0; font-size:13.5px; color:var(--muted); line-height:1.6;}
+
+/* ---------- video ---------- */
+.video-wrap{
+  position:relative; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line2); box-shadow:var(--shadow);
+  background:#000; aspect-ratio:16/9; max-width:960px; margin:0 auto;
+}
+.video-wrap video, .video-wrap img.poster{width:100%; height:100%; object-fit:cover; display:block;}
+.video-wrap img.poster{position:absolute; inset:0; cursor:pointer; transition:opacity .3s;}
+.video-wrap.playing img.poster{opacity:0; pointer-events:none;}
+.play-btn{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:84px;height:84px;border-radius:50%;
+  background:#fff; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:transform .25s; box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+.play-btn:hover{transform:translate(-50%,-50%) scale(1.08);}
+.play-btn svg{margin-left:4px;}
+.video-wrap.playing .play-btn{display:none;}
+.video-caption{text-align:center; color:var(--muted2); font-size:13px; margin-top:16px;}
+
+/* ---------- screens gallery ---------- */
+.tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:32px;}
+.tab{
+  font-size:13px; font-weight:600; color:var(--muted); background:#fff; border:1px solid var(--line2);
+  padding:9px 16px; border-radius:100px; cursor:pointer; transition:all .2s;
+}
+.tab:hover{color:var(--ink); background:#f7f6f3;}
+.tab.active{color:#fff; background:var(--ink); border-color:var(--ink); font-weight:700;}
+.panel{display:none; animation:fadein .4s ease;}
+.panel.active{display:grid;}
+.panel{grid-template-columns:repeat(3,1fr); gap:18px;}
+@media (max-width:980px){.panel{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:620px){.panel{grid-template-columns:1fr;}}
+@keyframes fadein{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+.shot{margin:0; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; cursor:zoom-in; transition:transform .22s, border-color .22s, box-shadow .22s;}
+.shot:hover{transform:translateY(-4px); border-color:var(--line2); box-shadow:var(--shadow);}
+.shot-img{aspect-ratio:16/10; overflow:hidden; background:#f1f0ed; border-bottom:1px solid var(--line);}
+.shot-img img{width:100%; height:100%; object-fit:cover; object-position:top; transition:transform .4s ease;}
+.shot:hover .shot-img img{transform:scale(1.04);}
+.shot figcaption{padding:14px 16px 16px;}
+.shot h4{margin:0 0 4px; font-size:14px; color:var(--ink);}
+.shot p{margin:0; font-size:12.5px; color:var(--muted2); line-height:1.5;}
+
+/* lightbox */
+.lightbox{position:fixed; inset:0; z-index:200; background:rgba(25,25,25,.85); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:40px;}
+.lightbox.open{display:flex;}
+.lightbox img{max-width:min(1100px,92vw); max-height:88vh; border-radius:12px; box-shadow:0 30px 80px rgba(0,0,0,.4);}
+.lightbox-close{position:absolute; top:22px; right:28px; width:42px;height:42px;border-radius:50%; background:#fff; border:none; color:#191919; font-size:20px; cursor:pointer;}
+
+/* ---------- security section ---------- */
+.sec-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:start;}
+@media (max-width:920px){.sec-grid{grid-template-columns:1fr;}}
+.sec-list{display:flex; flex-direction:column; gap:14px;}
+.sec-item{display:flex; gap:14px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px;}
+.sec-check{flex:0 0 26px; width:26px;height:26px;border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; color:var(--green-ink); font-size:13px; font-weight:800;}
+.sec-item h4{margin:0 0 4px; font-size:14.5px; color:var(--ink);}
+.sec-item p{margin:0; font-size:13px; color:var(--muted); line-height:1.55;}
+.approval-card{background:var(--purple); border:1px solid transparent; border-radius:var(--radius); padding:26px; position:sticky; top:100px;}
+.approval-card .kicker{background:#fff; color:var(--purple-ink);}
+.approval-card h3{color:var(--ink);}
+.approval-steps{list-style:none; margin:18px 0 0; padding:0; display:flex; flex-direction:column; gap:14px;}
+.approval-steps li{display:flex; gap:12px; font-size:13.5px; color:#4a4762; align-items:flex-start;}
+.approval-steps b{color:var(--ink); display:block; font-size:13.5px;}
+.step-dot{flex:0 0 22px;height:22px;width:22px;border-radius:50%; background:#fff; color:var(--purple-ink); font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center;}
+
+/* ---------- install stepper ---------- */
+.stepper{display:flex; flex-direction:column; gap:0; border-left:2px solid var(--line2); margin-left:14px;}
+.step{position:relative; padding:0 0 34px 34px;}
+.step:last-child{padding-bottom:4px;}
+.step::before{content:""; position:absolute; left:-9px; top:2px; width:16px;height:16px;border-radius:50%; background:#fff; border:2px solid var(--ink); }
+.step h4{margin:0 0 6px; font-size:15px; color:var(--ink);}
+.step p{margin:0; font-size:13.5px; color:var(--muted); line-height:1.6;}
+.code{
+  background:#f7f6f3; border:1px solid var(--line2); border-radius:10px; padding:14px 16px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px; color:#3a3936; overflow-x:auto; margin-top:10px; white-space:pre;
+}
+.code .c1{color:var(--muted2);}
+.code .c2{color:var(--blue-ink);}
+
+/* ---------- docs grid ---------- */
+.docs-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+@media (max-width:920px){.docs-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:600px){.docs-grid{grid-template-columns:1fr;}}
+.doc-card{display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; transition:border-color .2s, transform .2s;}
+.doc-card:hover{border-color:var(--line2); transform:translateY(-2px);}
+.doc-ico{flex:0 0 36px; height:36px;width:36px;border-radius:10px; background:var(--green); display:flex;align-items:center;justify-content:center; font-size:16px;}
+.doc-card h4{margin:0 0 4px; font-size:14px; color:var(--ink);}
+.doc-card p{margin:0; font-size:12.5px; color:var(--muted2); line-height:1.5;}
+
+/* ---------- CTA band ---------- */
+.cta-band{
+  background:var(--ink); border-radius:28px;
+  padding:60px; text-align:center; position:relative; overflow:hidden;
+}
+.cta-band h2{color:#fff;}
+.cta-band p{color:#b9b8b4; max-width:520px; margin:0 auto 30px;}
+.cta-band .hero-actions{justify-content:center;}
+.cta-band .btn-primary{background:#fff; color:var(--ink);}
+.cta-band .btn-ghost{background:transparent; border-color:#3a3a38; color:#fff;}
+.cta-band .btn-ghost:hover{background:#242422;}
+
+/* ---------- footer ---------- */
+footer{position:relative; z-index:1; border-top:1px solid var(--line); padding:50px 0 34px; margin-top:20px;}
+.footer-grid{display:flex; justify-content:space-between; gap:30px; flex-wrap:wrap; margin-bottom:30px;}
+.footer-col h5{font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted2); margin:0 0 14px;}
+.footer-col a{display:block; font-size:13.5px; color:var(--muted); text-decoration:none; margin-bottom:9px;}
+.footer-col a:hover{color:var(--ink);}
+.footer-bottom{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:24px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted2);}
+.made-by{display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:var(--muted2); font-size:12.5px; transition:opacity .2s;}
+.made-by:hover{opacity:.75;}
+.made-by-logo{height:26px; width:auto; display:block;}
+.lang-switch{display:inline-flex; gap:0; align-items:center; font-size:12.5px; font-weight:700; border:1px solid var(--line2); border-radius:100px; overflow:hidden; margin-right:4px;}
+.lang-switch a{padding:7px 12px; text-decoration:none; color:var(--muted);}
+.lang-switch a.is-active{background:var(--ink); color:#fff;}
+.mobile-menu .lang-switch{margin:10px 0 4px; border-color:var(--line);}
+.mobile-menu .lang-switch a{padding:10px 16px; border-bottom:none; font-weight:700;}
+</style>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="nav-inner">
+    <div class="brand"><span class="dot">▲</span> Cloudflare Panel</div>
+    <nav class="menu">
+      <a href="#home">Home</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#video">Video</a>
+      <a href="#screens">Screens</a>
+      <a href="#detection">Detection</a>
+      <a href="#security">Security</a>
+      <a href="#install">Install</a>
+      <a href="#docs">Docs</a>
+    </nav>
+    <div class="nav-cta">
+      <span class="lang-switch"><a href="/">PT</a><a href="/en/" class="is-active">EN</a></span>
+      <a class="btn btn-ghost" href="#install">Install</a>
+      <a class="btn btn-primary" href="#video">Watch demo</a>
+      <button class="hamburger" id="hamburger" aria-label="menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <span class="lang-switch"><a href="/">PT</a><a href="/en/" class="is-active">EN</a></span>
+  <a href="#home">Home</a>
+  <a href="#how-it-works">How it works</a>
+  <a href="#features">Features</a>
+  <a href="#video">Video</a>
+  <a href="#screens">Screens</a>
+  <a href="#detection">Detection &amp; Response</a>
+  <a href="#security">Security</a>
+  <a href="#install">Install</a>
+  <a href="#docs">Documentation</a>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="blob blob1 blob-y"></div>
+  <div class="blob blob2 blob-b"></div>
+  <div class="wrap hero-inner">
+    <div>
+      <div class="eyebrow reveal in"><span class="pulse"></span> Open source · Cloudflare Workers + D1</div>
+      <h1 class="reveal in">DNS, rules and <span class="mark">WAF</span> events for every domain, in one panel</h1>
+      <p class="hero-sub reveal in d1">A self-hosted panel on Cloudflare Workers + D1, protected by Cloudflare Access, that reads zones from another (admin) account over the API and shows everything split by domain — overview, incidents, attack graph, DNS, rules and PDF reports.</p>
+      <div class="hero-actions reveal in d2">
+        <a href="#video" class="btn btn-primary btn-lg">▶ Watch the demo (4m39s)</a>
+        <a href="#screens" class="btn btn-ghost btn-lg">See every screen</a>
+      </div>
+      <div class="stat-row reveal in d3">
+        <div class="stat"><b>55+</b><span>documented screens</span></div>
+        <div class="stat"><b>24</b><span>MITRE ATT&amp;CK techniques</span></div>
+        <div class="stat"><b>4</b><span>module groups</span></div>
+        <div class="stat"><b>PT / EN</b><span>bilingual panel</span></div>
+      </div>
+    </div>
+    <div class="hero-visual reveal in d2">
+      <div class="arch-card" id="archCard">
+        <div class="mini-dots"><span></span><span></span><span></span></div>
+        <div class="arch-row">
+          <div class="arch-box"><b>Admin account</b>api.cloudflare.com — REST + GraphQL, zones and events</div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box c-yellow"><b>Worker (cron)</b>every 10 min / 1 h, read-only token</div>
+        </div>
+        <div class="arch-label">read-only token across accounts</div>
+        <div class="arch-row">
+          <div class="arch-box"><b>Cloudflare D1</b>events, rules, DNS, incidents, audit log</div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-box c-blue"><b>Panel + /api/*</b>Cloudflare Access in front, JWT on every route</div>
+        </div>
+        <div class="arch-label">your account — isolated from the zones' account</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how-it-works" class="alt">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <div class="kicker">Architecture</div>
+      <h2>Reads from one account, runs isolated in yours</h2>
+      <p class="section-sub">The read-only token never leaves the monitored zones' account. The Worker collects, writes to D1 and serves the panel behind Cloudflare Access — no server to maintain.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-card reveal"><div class="flow-num">01</div><h4>Cron collection</h4><p>Every 10 min (events) and 1 h (DNS/rules/config), via GraphQL and REST, with a read-only token scoped to the enabled zones.</p></div>
+      <div class="flow-card reveal d1"><div class="flow-num">02</div><h4>Stored in D1</h4><p>Events, rules, DNS, incidents and audit log in a D1 database per account — within the free tier, with a built-in quota guard.</p></div>
+      <div class="flow-card reveal d2"><div class="flow-num">03</div><h4>Correlates and detects</h4><p>Hunting (MITRE ATT&amp;CK), volume anomalies, coordinated ASN activity, an IOC watchlist and incident playbooks.</p></div>
+      <div class="flow-card reveal d3"><div class="flow-num">04</div><h4>Served, protected</h4><p>Cloudflare Access in front; the Worker re-validates the JWT on every request, static assets included — fails closed.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">What the panel does</div>
+      <h2>Everything your SOC team opens every day</h2>
+      <p class="section-sub">From overview metrics to the attack graph, through hunting, posture and executive PDF reports.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card reveal"><div class="feat-ico y">◎</div><h4>Overview</h4><p>Events by period, action, service, top IPs, rules, countries, ASNs and the source → target → outcome flow, with click-to-drill-down.</p></div>
+      <div class="feat-card reveal d1"><div class="feat-ico b">☰</div><h4>Grouped navigation</h4><p>A fixed sidebar, organized into Monitoring, Investigation and Protection &amp; Infrastructure.</p></div>
+      <div class="feat-card reveal d2"><div class="feat-ico p">⏱</div><h4>Timeline + attack graph</h4><p>Chronology with a histogram and a full-screen ASN → IP → event → path attack graph, plus a world map of origins.</p></div>
+      <div class="feat-card reveal"><div class="feat-ico g">🛡</div><h4>WAF events</h4><p>Search, filters by action/service/country/host/method, per-event detail and CSV export.</p></div>
+      <div class="feat-card reveal d1"><div class="feat-ico u">⚙</div><h4>Rules &amp; DNS</h4><p>Custom rules, exceptions, managed rules, rate limiting, IP Access Rules and DNS records with proxied vs. DNS-only highlighted.</p></div>
+      <div class="feat-card reveal d2"><div class="feat-ico y">📄</div><h4>PDF reports</h4><p>Weekly/monthly Executive Summary and Technical Issues, on demand or scheduled by email, with your own branding and optional R2 storage.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEO ============ -->
+<section id="video" class="alt">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <div class="kicker">Demo</div>
+      <h2>4 minutes and 39 seconds, narrated</h2>
+      <p class="section-sub">Recorded in the panel's local environment with fictitious data (domain <code>exemplo.com.br</code>, RFC 5737 documentation IPs) — no real data appears.</p>
+    </div>
+    <div class="video-wrap reveal" id="videoWrap">
+      <img class="poster" id="posterImg" src="/img/video-demo.jpg" alt="Demo video preview">
+      <video id="demoVideo" controls preload="none" poster="/img/video-demo.jpg">
+        <source src="/video/painel-waf-demo-full.mp4" type="video/mp4">
+      </video>
+      <div class="play-btn" id="playBtn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#191919"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+    </div>
+    <p class="video-caption">Recorded in the panel's local environment, with fictitious data. The on-screen UI is in Portuguese; the live panel also has an English toggle.</p>
+  </div>
+</section>
+
+<!-- ============ SCREENS ============ -->
+<section id="screens">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Visual documentation</div>
+      <h2>Every screen in the panel</h2>
+      <p class="section-sub">55 screenshots, grouped the same way as the panel's real sidebar. Click a screen to zoom in. (Screens shown in Portuguese — the live panel also offers English.)</p>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-g="0">Monitoring</button><button class="tab" data-g="1">In prototype</button><button class="tab" data-g="2">Investigation</button><button class="tab" data-g="3">Detection &amp; Response</button><button class="tab" data-g="4">Protection &amp; Infrastructure</button><button class="tab" data-g="5">Panel Settings</button><button class="tab" data-g="6">Extras</button>
+    </div>
+    <div id="panels">
+      <div class="panel active" data-g="0"><figure class="shot reveal" data-full="/img/busca-global.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/busca-global.jpg" alt="Global search"></div>
+  <figcaption><h4>Global search</h4><p>Looks up IP, ASN, path, host, rule, Ray ID, user-agent and country across every domain at once.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/busca-global-destino.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/busca-global-destino.jpg" alt="Global search: destination"></div>
+  <figcaption><h4>Global search: destination</h4><p>Opens straight into the domain already filtered by the matched term.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/visao-geral.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/visao-geral.jpg" alt="Overview"></div>
+  <figcaption><h4>Overview</h4><p>Events by period, action, service, top IPs, rules, countries, ASNs and the source → target → outcome flow.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/incidentes.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/incidentes.jpg" alt="Incidents"></div>
+  <figcaption><h4>Incidents</h4><p>Queue of incidents correlated by IP, with severity, status and classification.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/kanban.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/kanban.jpg" alt="Incidents: Kanban"></div>
+  <figcaption><h4>Incidents: Kanban</h4><p>New / In progress / Resolved board — drag the card to change its status.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/incidente-detalhe.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/incidente-detalhe.jpg" alt="Incident detail"></div>
+  <figcaption><h4>Incident detail</h4><p>Attack story, MITRE ATT&amp;CK, alerts, assets, evidence and similar cases.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/eventos.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/eventos.jpg" alt="WAF events"></div>
+  <figcaption><h4>WAF events</h4><p>Search, filters, per-event detail (Ray ID, rule, IP, ASN, UA) and CSV export.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/timeline.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/timeline.jpg" alt="Timeline"></div>
+  <figcaption><h4>Timeline</h4><p>Event chronology with a histogram, filterable by IP, ASN and action.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/mapa.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/mapa.jpg" alt="World map"></div>
+  <figcaption><h4>World map</h4><p>Traffic and threat origin by country, with a selectable metric.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/grafo.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/grafo.jpg" alt="Attack graph"></div>
+  <figcaption><h4>Attack graph</h4><p>ASN → IP → event → host and path, full screen — click a node to expand it.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/relatorios.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/relatorios.jpg" alt="Reports"></div>
+  <figcaption><h4>Reports</h4><p>Weekly and monthly PDF reports, generated on demand, with history and email delivery.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/soc.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/soc.jpg" alt="SOC &amp; detection"></div>
+  <figcaption><h4>SOC &amp; detection</h4><p>Detection rules, alerts and what each one found in the collected events.</p></figcaption>
+</figure></div><div class="panel" data-g="1"><figure class="shot reveal" data-full="/img/bloqueio-em-lote.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/bloqueio-em-lote.jpg" alt="Bulk block"></div>
+  <figcaption><h4>Bulk block</h4><p>Blocks every IP in an incident at once, with preview, expiry and an audit trail.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/linha-de-base.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/linha-de-base.jpg" alt="Baseline"></div>
+  <figcaption><h4>Baseline</h4><p>Warns when the last 3 hours' volume is far above the same hours over the previous 14 days.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/resumo-comparativo.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/resumo-comparativo.jpg" alt="Executive summary with comparison"></div>
+  <figcaption><h4>Executive summary with comparison</h4><p>Executive summary compared against the previous period, plus per-domain ingestion lag in Health.</p></figcaption>
+</figure></div><div class="panel" data-g="2"><figure class="shot reveal" data-full="/img/acoes.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/acoes.jpg" alt="Actions &amp; rules"></div>
+  <figcaption><h4>Actions &amp; rules</h4><p>What each WAF service and rule did, with actions, passes and hits.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/hunting.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/hunting.jpg" alt="Hunting"></div>
+  <figcaption><h4>Hunting</h4><p>MITRE techniques, bursts, login attempts, sensitive paths and scanning tools.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/explorador.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/explorador.jpg" alt="Event explorer"></div>
+  <figcaption><h4>Event explorer</h4><p>KQL-style queries, per-field summary, histogram, saved queries and CSV export.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/investigacao-ip.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/investigacao-ip.jpg" alt="IP investigation"></div>
+  <figcaption><h4>IP investigation</h4><p>IP profile across every domain: ASN, rules, paths, techniques and a one-click block.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/avancados.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/avancados.jpg" alt="Advanced features"></div>
+  <figcaption><h4>Advanced features</h4><p>Attack Score, bots, JA3/JA4 and leaked credentials — unlocked per the zone's plan.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/alvos-encontrados.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/alvos-encontrados.jpg" alt="Targets found"></div>
+  <figcaption><h4>Targets found</h4><p>Attack sources whose requests got a 2xx from the origin — a sign they know the site.</p></figcaption>
+</figure></div><div class="panel" data-g="3"><figure class="shot reveal" data-full="/img/inventario-confiavel.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/inventario-confiavel.jpg" alt="Trusted inventory"></div>
+  <figcaption><h4>Trusted inventory</h4><p>IPs, ranges and ASNs from your own organization, which never raise an incident and can't be blocked.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/importar-csv-previa.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/importar-csv-previa.jpg" alt="CSV import: preview"></div>
+  <figcaption><h4>CSV import: preview</h4><p>Loads a Microsoft Sentinel export (Cloudflare_CL) with a preview of rows, period and actions.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/importar-csv-lotes.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/importar-csv-lotes.jpg" alt="CSV import: zones &amp; batches"></div>
+  <figcaption><h4>CSV import: zones &amp; batches</h4><p>Each file becomes a batch; removing a batch deletes only the events it brought in.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/zona-importada.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/zona-importada.jpg" alt="Imported zone"></div>
+  <figcaption><h4>Imported zone</h4><p>A domain with no API credential, running side by side with the directly synced domains.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/zona-importada-eventos.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/zona-importada-eventos.jpg" alt="Imported zone: WAF events"></div>
+  <figcaption><h4>Imported zone: WAF events</h4><p>Overview, Hunting, Explorer and Reports all work normally for the imported zone.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/importar-csv-concluido.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/importar-csv-concluido.jpg" alt="CSV import: done"></div>
+  <figcaption><h4>CSV import: done</h4><p>Import summary — accepted rows, skipped rows and the reason for each discard.</p></figcaption>
+</figure></div><div class="panel" data-g="4"><figure class="shot reveal" data-full="/img/origem.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/origem.jpg" alt="Origin &amp; performance"></div>
+  <figcaption><h4>Origin &amp; performance</h4><p>Live traffic: status per hour, cache, TLS, 52x errors and slow paths.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/noc.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/noc.jpg" alt="Login &amp; NOC"></div>
+  <figcaption><h4>Login &amp; NOC</h4><p>Credential stuffing, brute force, traffic spikes and 5xx — &quot;Create rule&quot; opens already filled in.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/regras.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/regras.jpg" alt="Rule configuration"></div>
+  <figcaption><h4>Rule configuration</h4><p>Custom rules, managed rules and rate limiting, with field-based rule creation.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/dns.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/dns.jpg" alt="DNS"></div>
+  <figcaption><h4>DNS</h4><p>Records with proxied (goes through the WAF) vs. DNS-only highlighted.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/configuracoes-zona.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/configuracoes-zona.jpg" alt="Zone settings"></div>
+  <figcaption><h4>Zone settings</h4><p>SSL/TLS, minimum TLS, HSTS, security level and other settings.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/postura-checklist.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/postura-checklist.jpg" alt="Posture: checklist"></div>
+  <figcaption><h4>Posture: checklist</h4><p>Score and checklist for TLS, WAF, DNS, SPF/DMARC and origin.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/postura-exposicao.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/postura-exposicao.jpg" alt="Posture: exposure"></div>
+  <figcaption><h4>Posture: exposure</h4><p>Exposed origin IP, orphaned CNAME and Certificate Transparency.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/postura-mudancas.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/postura-mudancas.jpg" alt="Posture: changes"></div>
+  <figcaption><h4>Posture: changes</h4><p>Configuration changes, with who made them — from the panel or outside it.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/saude.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/saude.jpg" alt="Ingestion health"></div>
+  <figcaption><h4>Ingestion health</h4><p>Collection status per zone, D1 quotas and ingestion mode — with access-loss zone removal.</p></figcaption>
+</figure></div><div class="panel" data-g="5"><figure class="shot reveal" data-full="/img/painel-hunting.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-hunting.jpg" alt="Hunting &amp; incidents"></div>
+  <figcaption><h4>Hunting &amp; incidents</h4><p>Thresholds for the hunting engine and incident correlation.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/painel-dados.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-dados.jpg" alt="Data"></div>
+  <figcaption><h4>Data</h4><p>Retention, backfill and D1 usage limits.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/painel-acesso.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-acesso.jpg" alt="Access"></div>
+  <figcaption><h4>Access</h4><p>Enabled zones, analyst/reader roles and the allowed-IP list.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/alertas.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/alertas.jpg" alt="Alerts"></div>
+  <figcaption><h4>Alerts</h4><p>Email, Teams and Slack, with event types and minimum severity.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/painel-edicao.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-edicao.jpg" alt="Cloudflare editing"></div>
+  <figcaption><h4>Cloudflare editing</h4><p>Read and write token status, and how to turn editing on.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/painel-auditoria.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-auditoria.jpg" alt="Audit log"></div>
+  <figcaption><h4>Audit log</h4><p>Every change made through the panel, with who made it and the result.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/painel-aparencia.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-aparencia.jpg" alt="Report appearance"></div>
+  <figcaption><h4>Report appearance</h4><p>Logo, colors and font used in the PDF.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/painel-atividade.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/painel-atividade.jpg" alt="User activity"></div>
+  <figcaption><h4>User activity</h4><p>Who accessed, what they did and when, with filters and CSV export.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/audit-cloudflare.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/audit-cloudflare.jpg" alt="Cloudflare audit"></div>
+  <figcaption><h4>Cloudflare audit</h4><p>The Cloudflare account's own audit log.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/api-docs.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/api-docs.jpg" alt="API (for scripting)"></div>
+  <figcaption><h4>API (for scripting)</h4><p>Endpoint documentation with curl, Python and JavaScript examples.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/tema-claro.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/tema-claro.jpg" alt="Light theme"></div>
+  <figcaption><h4>Light theme</h4><p>The panel follows the system's light theme.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/tema-escuro.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/tema-escuro.jpg" alt="Dark theme"></div>
+  <figcaption><h4>Dark theme</h4><p>Or the dark theme — the choice is automatic.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/resumo-executivo.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/resumo-executivo.jpg" alt="Executive summary"></div>
+  <figcaption><h4>Executive summary</h4><p>The PDF's first section: what a manager needs to know, no technical jargon.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/relatorio-pagina-1.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/relatorio-pagina-1.jpg" alt="Report cover page"></div>
+  <figcaption><h4>Report cover page</h4><p>Cover with the logo, colors and font chosen in Report appearance.</p></figcaption>
+</figure></div><div class="panel" data-g="6"><figure class="shot reveal" data-full="/img/consumo-volumetria.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/consumo-volumetria.jpg" alt="Traffic volumetry"></div>
+  <figcaption><h4>Traffic volumetry</h4><p>Traffic consumption and volumetry per zone over time.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/dns-consultas-email.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/dns-consultas-email.jpg" alt="DNS &amp; email lookups"></div>
+  <figcaption><h4>DNS &amp; email lookups</h4><p>DNS lookups and email authentication (SPF/DKIM/DMARC) per domain.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/trafego-desempenho.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/trafego-desempenho.jpg" alt="Traffic &amp; performance"></div>
+  <figcaption><h4>Traffic &amp; performance</h4><p>Another read on live traffic, focused on origin performance.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/turnstile.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/turnstile.jpg" alt="Turnstile"></div>
+  <figcaption><h4>Turnstile</h4><p>Turnstile challenges served by the zone.</p></figcaption>
+</figure><figure class="shot reveal" data-full="/img/saude-coleta.jpg">
+  <div class="shot-img"><img loading="lazy" src="/img/saude-coleta.jpg" alt="Health: collection history"></div>
+  <figcaption><h4>Health: collection history</h4><p>History of the automatic collection runs per zone.</p></figcaption>
+</figure></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DETECTION & RESPONSE ============ -->
+<section id="detection" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">SOC &amp; detection</div>
+      <h2>Detection and response, no extra setup</h2>
+      <p class="section-sub">Everything below works off the events already collected. Where the plan or the token doesn't offer a feature, the screen says so instead of hiding it.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card reveal"><div class="feat-ico b">👁</div><h4>IOC watchlist</h4><p>IP/CIDR, ASN, JA4, user-agent and path; imports CSV or STIX; retro-hunts retained events and alerts when a new one matches.</p></div>
+      <div class="feat-card reveal d1"><div class="feat-ico p">📈</div><h4>Anomalies</h4><p>Volume 3x above normal by host, country or ASN (24h × 24h), and an ASN never seen on an admin path.</p></div>
+      <div class="feat-card reveal d2"><div class="feat-ico g">🗺</div><h4>MITRE map</h4><p>A heatmap by ATT&amp;CK tactic and layer export for the Navigator — 24 techniques covered.</p></div>
+      <div class="feat-card reveal"><div class="feat-ico y">📋</div><h4>Playbooks</h4><p>A containment/eradication/recovery checklist per incident, with saved progress.</p></div>
+      <div class="feat-card reveal d1"><div class="feat-ico u">🧭</div><h4>SOC metrics</h4><p>MTTD, MTTA, MTTR, incidents by severity and age, with escalation if a Critical/High stays unacknowledged past the SLA.</p></div>
+      <div class="feat-card reveal d2"><div class="feat-ico b">🤖</div><h4>AI summary</h4><p>A suggestion with emails and IPs masked; Workers AI by default (free) or Anthropic/OpenAI/Gemini, with a daily spend cap.</p></div>
+      <div class="feat-card reveal"><div class="feat-ico p">🧪</div><h4>WAF smoke test</h4><p>Harmless probes (XSS, SQLi, traversal, scanner UA) against proxied hosts — analysts only, rate-limited per zone.</p></div>
+      <div class="feat-card reveal d1"><div class="feat-ico g">✅</div><h4>Trusted inventory</h4><p>IPs, ranges and ASNs from your own organization — never raise an incident and can't be blocked by mistake.</p></div>
+      <div class="feat-card reveal d2"><div class="feat-ico y">🔍</div><h4>Event explorer</h4><p>KQL-style queries over the collected events, with dedicated injection protection — typed text never becomes raw SQL.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SECURITY ============ -->
+<section id="security">
+  <div class="wrap sec-grid">
+    <div>
+      <div class="section-head reveal">
+        <div class="kicker">Editing security</div>
+        <h2>Fail-closed, with two-person approval</h2>
+        <p class="section-sub">Editing on Cloudflare is optional and off by default. Once enabled, high-risk actions require a second analyst.</p>
+      </div>
+      <div class="sec-list">
+        <div class="sec-item reveal"><div class="sec-check">✓</div><div><h4>Fail-closed authentication</h4><p>Cloudflare Access in front, and the Worker re-validates the JWT (RS256, aud, iss, exp) on every request — without <code>ACCESS_AUD</code>, nothing responds.</p></div></div>
+        <div class="sec-item reveal d1"><div class="sec-check">✓</div><div><h4>Roles by email or group</h4><p>Analysts sync, correlate and give verdicts; readers only view. The server rejects (403) anything the role doesn't allow.</p></div></div>
+        <div class="sec-item reveal d2"><div class="sec-check">✓</div><div><h4>High-risk actions need a 2nd analyst</h4><p>An Access login under 15 minutes old, plus approval from a second analyst, valid for 24h, in a dedicated Approvals tab.</p></div></div>
+        <div class="sec-item reveal"><div class="sec-check">✓</div><div><h4>Zone removal confirmed by the API</h4><p>Only removes a zone once Cloudflare itself confirms the access loss — not from a simple transient error.</p></div></div>
+        <div class="sec-item reveal d1"><div class="sec-check">✓</div><div><h4>Data treated as untrusted</h4><p>The AI only sees masked traffic (emails and IPs) and never decides on its own — and it has a daily spend cap it never crosses.</p></div></div>
+        <div class="sec-item reveal d2"><div class="sec-check">✓</div><div><h4>Everything goes to the audit log</h4><p>Every change made to Cloudflare through the panel logs who, when, before and after.</p></div></div>
+      </div>
+    </div>
+    <div class="approval-card reveal">
+      <div class="kicker">Approval flow</div>
+      <h3 style="margin:4px 0 0;">How a high-risk action gets released</h3>
+      <ul class="approval-steps">
+        <li><div class="step-dot">1</div><div><b>Analyst requests it</b>the action sits pending, visible in the Approvals tab to other analysts.</div></li>
+        <li><div class="step-dot">2</div><div><b>A second analyst confirms</b>needs an Access login under 15 minutes old — being logged in for hours isn't enough.</div></li>
+        <li><div class="step-dot">3</div><div><b>24h validity</b>the approval expires on its own; past that, it has to be requested again.</div></li>
+        <li><div class="step-dot">4</div><div><b>Full audit trail</b>who requested it, who approved it and the final outcome are all logged.</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section id="install" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Getting started</div>
+      <h2>Guided install, in one command</h2>
+      <p class="section-sub">The assistant does nothing without confirmation: every step shows the command and the <code>wrangler.toml</code> diff before applying it.</p>
+    </div>
+    <div class="stepper">
+      <div class="step reveal">
+        <h4>Clone and run the assistant</h4>
+        <p>One script walks through everything, with <code>--dry-run</code> to just preview what it would do.</p>
+        <div class="code"><span class="c1"># </span>git clone https://github.com/acardoso-dev/cf-painel.git &amp;&amp; cd cf-painel
+./scripts/setup.sh              <span class="c1"># full assistant</span>
+./scripts/setup.sh --dry-run    <span class="c1"># preview only, nothing runs or saves</span></div>
+      </div>
+      <div class="step reveal d1">
+        <h4>Requirements, Access and D1</h4>
+        <p>Log in to <code>wrangler</code>, get your team's Cloudflare Access domain (AUD and hostname), and create the D1 database with the <code>schema.sql</code> tables.</p>
+      </div>
+      <div class="step reveal d2">
+        <h4>Optional: R2 and email</h4>
+        <p>A private bucket with the <code>REPORTS</code> binding for reports, and an email binding for alerts — skip either if you don't need them yet.</p>
+      </div>
+      <div class="step reveal">
+        <h4>Deploy and token</h4>
+        <p>Deploy the Worker, save <code>CF_API_TOKEN</code> as a secret (the script never sees the value), and verify the hostname requires an Access login.</p>
+      </div>
+      <div class="step reveal d1">
+        <h4>Local environment with fictitious data</h4>
+        <p>To test without touching the real account, with a local <code>wrangler.toml</code>, an isolated D1, and <code>DEV_BYPASS_ACCESS</code> limited to <code>localhost</code>.</p>
+        <div class="code">npm run db:init:local
+npx wrangler dev --local --ip 127.0.0.1 --infer-origin-from-routes=false</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section id="cta-mid">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <h2>Ready to see it on your own domains?</h2>
+      <p>Guided install, read-only token, and the whole panel behind Cloudflare Access from the very first deploy.</p>
+      <div class="hero-actions">
+        <a href="#install" class="btn btn-primary btn-lg">Start installing</a>
+        <a href="#docs" class="btn btn-ghost btn-lg">See the full documentation</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section id="docs" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Full documentation</div>
+      <h2>A guide for every part of the panel</h2>
+      <p class="section-sub">All the documentation this page was written from (currently in Portuguese; English equivalents exist in the repo).</p>
+    </div>
+    <div class="docs-grid">
+      <div class="doc-card reveal"><div class="doc-ico">🖼</div><div><h4>Screens</h4><p>Screenshots of every module, in the sidebar's three groups.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">⚙</div><div><h4>Setup</h4><p>Assistant, token, deploy and Cloudflare Access.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">🛠</div><div><h4>Configuration</h4><p>Panel settings, alerts and PDF reports.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">🚨</div><div><h4>Detection &amp; response</h4><p>Team setup, trusted inventory, SIEM import, kanban.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">🔌</div><div><h4>API &amp; editing</h4><p>Scripted usage and how to turn on Cloudflare editing.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">🔒</div><div><h4>Security</h4><p>Authentication, roles, CSRF and important notes.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">📊</div><div><h4>Analysis &amp; incidents</h4><p>Analysis tabs and incidents, Defender XDR-style.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">⭐</div><div><h4>Advanced features</h4><p>Automatic activation by plan, logout and free-tier limits.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">💻</div><div><h4>Development</h4><p>Local environment and repository structure.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">🗺</div><div><h4>Navigation, graph &amp; map</h4><p>Timeline, attack graph and world map.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">☁</div><div><h4>Cloudflare API resources</h4><p>What the panel uses from the Cloudflare API.</p></div></div>
+      <div class="doc-card reveal"><div class="doc-ico">🛣</div><div><h4>Roadmap</h4><p>The project's planned evolution.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="brand"><span class="dot">▲</span> Cloudflare Panel</div>
+        <p style="color:var(--muted2); font-size:13px; max-width:280px; margin-top:12px;">DNS, rules and WAF events for every domain, in one panel — built on Workers + D1.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Product</h5>
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#screens">Screens</a>
+        <a href="#video">Video</a>
+      </div>
+      <div class="footer-col">
+        <h5>Security</h5>
+        <a href="#security">Editing security</a>
+        <a href="#detection">Detection &amp; response</a>
+      </div>
+      <div class="footer-col">
+        <h5>Project</h5>
+        <a href="#install">Install</a>
+        <a href="#docs">Documentation</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>MIT License · personal project</span>
+      <a href="https://gr-cyber.dev" target="_blank" rel="noopener" class="made-by">
+        <span>Made by</span>
+        <img src="/img/gr-cyber-logo.png" alt="GR-CYBER" class="made-by-logo">
+      </a>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">✕</button>
+  <img id="lightboxImg" src="" alt="Zoomed screen">
+</div>
+
+<script>
+const nav = document.getElementById('siteNav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 20);
+}, {passive:true});
+
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav.menu a');
+const linkObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      const id = e.target.id;
+      navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#'+id));
+    }
+  });
+}, {rootMargin:'-45% 0px -50% 0px'});
+sections.forEach(s => linkObserver.observe(s));
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); revealObserver.unobserve(e.target); } });
+}, {threshold:.12});
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+const archCard = document.getElementById('archCard');
+document.querySelector('.hero')?.addEventListener('mousemove', (e) => {
+  const r = archCard.getBoundingClientRect();
+  const x = (e.clientX - r.left - r.width/2) / r.width;
+  const y = (e.clientY - r.top - r.height/2) / r.height;
+  archCard.style.transform = `rotateY(${x*3}deg) rotateX(${-y*3}deg)`;
+});
+document.querySelector('.hero')?.addEventListener('mouseleave', () => { archCard.style.transform = ''; });
+
+const videoWrap = document.getElementById('videoWrap');
+const demoVideo = document.getElementById('demoVideo');
+const playBtn = document.getElementById('playBtn');
+const posterImg = document.getElementById('posterImg');
+function playVideo(){
+  videoWrap.classList.add('playing');
+  demoVideo.play().catch(()=>{});
+}
+playBtn.addEventListener('click', playVideo);
+posterImg.addEventListener('click', playVideo);
+
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const g = tab.dataset.g;
+    tabs.forEach(t => t.classList.toggle('active', t === tab));
+    panels.forEach(p => p.classList.toggle('active', p.dataset.g === g));
+  });
+});
+
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+document.querySelectorAll('.shot').forEach(shot => {
+  shot.addEventListener('click', () => {
+    lightboxImg.src = shot.dataset.full;
+    lightbox.classList.add('open');
+  });
+});
+function closeLightbox(){ lightbox.classList.remove('open'); lightboxImg.src=''; }
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', (e) => { if(e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>
