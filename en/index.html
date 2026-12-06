@@ -240,7 +240,7 @@ h2{font-size:clamp(26px,3.2vw,38px); font-weight:800; letter-spacing:-.02em; mar
 .docs-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
 @media (max-width:920px){.docs-grid{grid-template-columns:repeat(2,1fr);}}
 @media (max-width:600px){.docs-grid{grid-template-columns:1fr;}}
-.doc-card{display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; transition:border-color .2s, transform .2s;}
+.doc-card{display:flex; gap:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; transition:border-color .2s, transform .2s; text-decoration:none;}
 .doc-card:hover{border-color:var(--line2); transform:translateY(-2px);}
 .doc-ico{flex:0 0 36px; height:36px;width:36px;border-radius:10px; background:var(--green); display:flex;align-items:center;justify-content:center; font-size:16px;}
 .doc-card h4{margin:0 0 4px; font-size:14px; color:var(--ink);}
@@ -706,18 +706,18 @@ npx wrangler dev --local --ip 127.0.0.1 --infer-origin-from-routes=false</div>
       <p class="section-sub">All the documentation this page was written from (currently in Portuguese; English equivalents exist in the repo).</p>
     </div>
     <div class="docs-grid">
-      <div class="doc-card reveal"><div class="doc-ico">🖼</div><div><h4>Screens</h4><p>Screenshots of every module, in the sidebar's three groups.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">⚙</div><div><h4>Setup</h4><p>Assistant, token, deploy and Cloudflare Access.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">🛠</div><div><h4>Configuration</h4><p>Panel settings, alerts and PDF reports.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">🚨</div><div><h4>Detection &amp; response</h4><p>Team setup, trusted inventory, SIEM import, kanban.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">🔌</div><div><h4>API &amp; editing</h4><p>Scripted usage and how to turn on Cloudflare editing.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">🔒</div><div><h4>Security</h4><p>Authentication, roles, CSRF and important notes.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">📊</div><div><h4>Analysis &amp; incidents</h4><p>Analysis tabs and incidents, Defender XDR-style.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">⭐</div><div><h4>Advanced features</h4><p>Automatic activation by plan, logout and free-tier limits.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">💻</div><div><h4>Development</h4><p>Local environment and repository structure.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">🗺</div><div><h4>Navigation, graph &amp; map</h4><p>Timeline, attack graph and world map.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">☁</div><div><h4>Cloudflare API resources</h4><p>What the panel uses from the Cloudflare API.</p></div></div>
-      <div class="doc-card reveal"><div class="doc-ico">🛣</div><div><h4>Roadmap</h4><p>The project's planned evolution.</p></div></div>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/screens.md" target="_blank" rel="noopener"><div class="doc-ico">🖼</div><div><h4>Screens</h4><p>Screenshots of every module, in the sidebar's three groups.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/setup.md" target="_blank" rel="noopener"><div class="doc-ico">⚙</div><div><h4>Setup</h4><p>Assistant, token, deploy and Cloudflare Access.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/configuration.md" target="_blank" rel="noopener"><div class="doc-ico">🛠</div><div><h4>Configuration</h4><p>Panel settings, alerts and PDF reports.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/detection-response.md" target="_blank" rel="noopener"><div class="doc-ico">🚨</div><div><h4>Detection &amp; response</h4><p>Team setup, trusted inventory, SIEM import, kanban.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/api-and-editing.md" target="_blank" rel="noopener"><div class="doc-ico">🔌</div><div><h4>API &amp; editing</h4><p>Scripted usage and how to turn on Cloudflare editing.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/security.md" target="_blank" rel="noopener"><div class="doc-ico">🔒</div><div><h4>Security</h4><p>Authentication, roles, CSRF and important notes.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/analysis-and-incidents.md" target="_blank" rel="noopener"><div class="doc-ico">📊</div><div><h4>Analysis &amp; incidents</h4><p>Analysis tabs and incidents, Defender XDR-style.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/advanced-features.md" target="_blank" rel="noopener"><div class="doc-ico">⭐</div><div><h4>Advanced features</h4><p>Automatic activation by plan, logout and free-tier limits.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/en/development.md" target="_blank" rel="noopener"><div class="doc-ico">💻</div><div><h4>Development</h4><p>Local environment and repository structure.</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/navegacao-timeline-grafo-mapa.md" target="_blank" rel="noopener"><div class="doc-ico">🗺</div><div><h4>Navigation, graph &amp; map</h4><p>Timeline, attack graph and world map. (Doc in Portuguese)</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/recursos-api-cloudflare.md" target="_blank" rel="noopener"><div class="doc-ico">☁</div><div><h4>Cloudflare API resources</h4><p>What the panel uses from the Cloudflare API. (Doc in Portuguese)</p></div></a>
+      <a class="doc-card reveal" href="https://github.com/acardoso-dev/cf-painel/blob/main/docs/roadmap-evolucao.md" target="_blank" rel="noopener"><div class="doc-ico">🛣</div><div><h4>Roadmap</h4><p>The project's planned evolution. (Doc in Portuguese)</p></div></a>
     </div>
   </div>
 </section>
